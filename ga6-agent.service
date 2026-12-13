@@ -1,0 +1,19 @@
+[Unit]
+Description=TDS GA6 24/7 Autonomous Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/ga6-agent
+EnvironmentFile=/opt/ga6-agent/.env
+Environment=HEADLESS=true
+ExecStart=/usr/local/bin/uv run --no-sync python /opt/ga6-agent/agent.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

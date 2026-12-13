@@ -1,0 +1,22 @@
+services:
+  ga6-agent:
+    build: .
+    container_name: ga6-agent
+    restart: unless-stopped
+    shm_size: "1gb"
+    env_file:
+      - .env
+    environment:
+      - HEADLESS=true
+      - PORT=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./workspace:/app/workspace
+      - ./browser_profile:/app/browser_profile
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 25s

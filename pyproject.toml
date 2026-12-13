@@ -1,0 +1,26 @@
+[project]
+name = "ga6-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Abhishek parmar", email = "abhi963411@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "openai>=3.68.0",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "playwright>=1.66.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+ga6-agent = "ga6_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

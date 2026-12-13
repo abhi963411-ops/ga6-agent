@@ -1,0 +1,7 @@
+.env
+.venv/
+workspace/
+browser_profile/
+__pycache__/
+*.pyc
+.DS_Store
