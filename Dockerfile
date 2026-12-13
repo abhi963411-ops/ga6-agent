@@ -13,13 +13,12 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock .python-version ./
+COPY pyproject.toml uv.lock .python-version README.md ./
+COPY src/ ./src/
 RUN uv sync --frozen --no-dev
 RUN uv run playwright install --with-deps chromium
 
 COPY agent.py ./
-COPY src/ ./src/
-COPY README.md ./
 
 RUN mkdir -p /app/workspace /app/browser_profile
 
