@@ -791,6 +791,27 @@ def _is_question_solved_from_feedback(qid: str, feedback: str) -> bool:
     ) or "Saved: 1" in feedback or "Correct!" in feedback
 
 
+async def chat_completion_with_retry(**kwargs):
+    """Call OpenAI-compatible LLM endpoint with exponential backoff on 503/429 errors."""
+    last_err: Exception | None = None
+    for attempt in range(6):
+        try:
+            return await client.chat.completions.create(**kwargs)
+        except Exception as e:
+            last_err = e
+            err_txt = str(e).upper()
+            if any(k in err_txt for k in ("503", "429", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "500")):
+                delay = min(30, 2 ** (attempt + 1))
+                log(
+                    f"LLM transient error (attempt {attempt + 1}/6), "
+                    f"retrying in {delay}s: {str(e)[:120]}"
+                )
+                await asyncio.sleep(delay)
+                continue
+            raise
+    raise last_err  # type: ignore[misc]
+
+
 async def solve_question(
     context: BrowserContext,
     main_page: Page,
@@ -855,7 +876,7 @@ async def solve_question(
 
         for turn in range(1, MAX_AGENT_TURNS + 1):
             log(f"[{qid}] Agent turn {turn}/{MAX_AGENT_TURNS}...")
-            resp = await client.chat.completions.create(
+            resp = await chat_completion_with_retry(
                 model=LLM_MODEL,
                 reasoning_effort=LLM_REASONING_EFFORT,
                 messages=messages,
